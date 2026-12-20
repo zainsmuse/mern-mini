@@ -1,0 +1,10 @@
+require("dotenv").config();
+const express=require("express");const cors=require("cors");const mongoose=require("mongoose");
+const app=express();app.use(cors());app.use(express.json());
+const Item=mongoose.model("Item",new mongoose.Schema({text:String},{timestamps:true}));
+app.get("/api/health",(req,res)=>res.json({api:"ok",db:mongoose.connection.readyState===1?"connected":"disconnected"}));
+app.get("/api/items",async(req,res)=>res.json(await Item.find().sort({createdAt:-1})));
+app.post("/api/items",async(req,res)=>{if(!req.body.text)return res.status(400).json({error:"text required"});res.status(201).json(await Item.create({text:req.body.text}));});
+app.delete("/api/items/:id",async(req,res)=>{await Item.findByIdAndDelete(req.params.id);res.json({deleted:true});});
+mongoose.connect(process.env.MONGO_URI||"mongodb://127.0.0.1:27017/mern_mini").then(()=>console.log("MongoDB connected")).catch(e=>console.error("MongoDB error:",e.message));
+app.listen(process.env.PORT||5000,()=>console.log("API on port",process.env.PORT||5000));
