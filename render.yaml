@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: mern-mini-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: MONGO_URI
+        sync: false
